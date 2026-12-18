@@ -4,9 +4,9 @@ import { TZ, ymd, zonedMidnight } from "@/lib/time";
 import { currentUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/billing";
-export const dynamic = "force-dynamic";
+import { Activity, ArrowUpRight, Clock3, Gamepad2, IndianRupee, MonitorPlay, Users, Wallet } from "lucide-react";
 
-const card = "bg-white rounded-xl border border-slate-200 shadow-sm p-4";
+export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
   if (!(await currentUser())) redirect("/login");
@@ -24,45 +24,97 @@ export default async function Dashboard() {
   const totals = days.map(d => payments.filter(p => ymd(p.createdAt) === ymd(d)).reduce((n, p) => n + p.amountPaise, 0));
   const max = Math.max(...totals, 1);
   const count = (status: string) => stations.filter(s => s.status === status).length;
+  const collected = totals[6];
   const stats = [
-    ["Collected today", inr(totals[6])], ["Active sessions", active], ["Available stations", count("Available")],
-    ["Occupied stations", count("Occupied")], ["Total customers", customers],
+    { label: "Collected today", value: inr(collected), note: "Today's revenue", icon: IndianRupee, accent: "violet" },
+    { label: "Active sessions", value: active, note: "Currently in play", icon: Activity, accent: "cyan" },
+    { label: "Available stations", value: count("Available"), note: `of ${stations.length} total stations`, icon: MonitorPlay, accent: "green" },
+    { label: "Occupied stations", value: count("Occupied"), note: "Currently in use", icon: Gamepad2, accent: "orange" },
+    { label: "Total customers", value: customers, note: "Registered players", icon: Users, accent: "pink" },
   ];
+  const dateLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
 
   return (
-    <div className="max-w-5xl space-y-4">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
-        {stats.map(([label, value]) => (
-          <div key={label} className={card}><p className="text-slate-500 text-sm">{label}</p><p className="text-xl font-bold">{value}</p></div>
-        ))}
+    <div className="dash-page">
+      <div className="dash-heading">
+        <div>
+          <div className="dash-eyebrow"><span className="dash-live-dot" /> CONTROL CENTER</div>
+          <h1>Dashboard</h1>
+          <p className="dash-subtitle">Your gaming floor at a glance. Make every session count.</p>
+        </div>
+        <div className="dash-date"><span className="dash-date-icon"><Clock3 size={16} /></span><span>{dateLabel}</span></div>
       </div>
-      <section className={card}>
-        <h2 className="font-bold mb-3">Collections, last 7 days</h2>
-        <div className="flex gap-2">
-          {days.map((d, i) => (
-            <div key={i} className="flex-1 text-center text-xs">
-              <div className="h-32 flex items-end"><div className="w-full rounded-t bg-[#635BDB]" style={{ height: `${(totals[i] / max) * 100}%` }} /></div>
-              <p>{d.toLocaleDateString("en-IN", { weekday: "short", timeZone: TZ })}</p>
-              <p className="hidden text-slate-500 sm:block">{inr(totals[i])}</p>
-            </div>
-          ))}
+
+      <section className="dash-stats" aria-label="Business overview">
+        {stats.map(({ label, value, note, icon: Icon, accent }, index) => (
+          <article key={label} className={`dash-stat dash-stat-${accent} ${index === 0 ? "dash-stat-featured" : ""}`}>
+            <div className="dash-stat-top"><span>{label}</span><span className="dash-stat-icon"><Icon size={18} /></span></div>
+            <div className="dash-stat-value">{value}</div>
+            <div className="dash-stat-note">{note}</div>
+          </article>
+        ))}
+      </section>
+
+      <section className="dash-panel dash-chart-panel">
+        <div className="dash-panel-heading">
+          <div><div className="dash-kicker">REVENUE OVERVIEW</div><h2>Collections</h2><p>Performance across the last 7 days</p></div>
+          <div className="dash-period"><span className="dash-period-dot" /> Last 7 days</div>
+        </div>
+        <div className="dash-chart">
+          {days.map((d, i) => {
+            const height = totals[i] > 0 ? Math.max(8, (totals[i] / max) * 100) : 3;
+            return (
+              <div key={i} className={`dash-chart-day ${i === 6 ? "is-today" : ""}`}>
+                <div className="dash-chart-track">
+                  <div className="dash-chart-bar" style={{ height: `${height}%` }} />
+                </div>
+                <span className="dash-chart-value">{inr(totals[i])}</span>
+                <span className="dash-chart-label">{d.toLocaleDateString("en-IN", { weekday: "short", timeZone: TZ })}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className={card}>
-          <h2 className="font-bold mb-2">Recent payments</h2>
-          {!recent.length && <p className="text-slate-500">No payments yet.</p>}
-          {recent.map(p => (
-            <p key={p.id} className="flex justify-between gap-2 py-1"><span>{p.session.customer.name}, {p.session.station.name}, {p.method}</span><b>{inr(p.amountPaise)}</b></p>
-          ))}
+
+      <div className="dash-lower-grid">
+        <section className="dash-panel dash-payments-panel">
+          <div className="dash-panel-heading dash-panel-heading-compact">
+            <div><div className="dash-kicker">LATEST ACTIVITY</div><h2>Recent payments</h2></div>
+            <span className="dash-heading-icon"><Wallet size={18} /></span>
+          </div>
+          {!recent.length ? (
+            <div className="dash-empty"><span><Wallet size={22} /></span><p>No payments yet</p><small>Completed transactions will appear here.</small></div>
+          ) : (
+            <div className="dash-payment-list">
+              {recent.map(p => (
+                <div key={p.id} className="dash-payment-row">
+                  <span className="dash-payment-icon"><IndianRupee size={17} /></span>
+                  <div className="dash-payment-info"><b>{p.session.customer.name}</b><span>{p.session.station.name} <i>·</i> {p.method}</span></div>
+                  <div className="dash-payment-amount">{inr(p.amountPaise)}<small>Paid</small></div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
-        <section className={card}>
-          <h2 className="font-bold mb-2">Stations</h2>
-          {!stations.length && <p className="text-slate-500">No stations yet.</p>}
-          {stations.map(s => <p key={s.id} className="flex items-center gap-3 py-1"><StationIcon category={s.category} /><span className="flex-1">{s.name}</span><span className="text-slate-500">{s.status}</span></p>)}
+
+        <section className="dash-panel dash-stations-panel">
+          <div className="dash-panel-heading dash-panel-heading-compact">
+            <div><div className="dash-kicker">FLOOR STATUS</div><h2>Gaming stations <span className="dash-count">{stations.length}</span></h2></div>
+            <span className="dash-heading-icon"><Gamepad2 size={18} /></span>
+          </div>
+          <div className="dash-station-list">
+            {!stations.length && <div className="dash-empty"><span><Gamepad2 size={22} /></span><p>No stations added</p><small>Add stations to see floor status.</small></div>}
+            {stations.map(s => (
+              <div key={s.id} className="dash-station-row">
+                <StationIcon category={s.category} />
+                <div className="dash-station-info"><b>{s.name}</b><span>{s.category}</span></div>
+                <span className={`dash-status ${s.status === "Available" ? "status-available" : s.status === "Occupied" ? "status-occupied" : "status-other"}`}><i />{s.status}</span>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
+      <div className="dash-footer-note"><span><ArrowUpRight size={14} /></span> GAMEZONE MANAGEMENT SUITE <i /> LIVE BUSINESS OVERVIEW</div>
     </div>
   );
 }
