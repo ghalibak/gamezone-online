@@ -8,6 +8,16 @@ import { Activity, ArrowUpRight, Clock3, Gamepad2, IndianRupee, MonitorPlay, Use
 
 export const dynamic = "force-dynamic";
 
+// Short rupee label for narrow screens (e.g. ₹950, ₹9.5k, ₹12k, ₹1.2L, ₹2.5Cr)
+function inrShort(paise: number) {
+  const r = paise / 100;
+  const fmt = (n: number, unit: string) => `₹${n >= 10 ? Math.round(n) : Math.round(n * 10) / 10}${unit}`;
+  if (r >= 1e7) return fmt(r / 1e7, "Cr");
+  if (r >= 1e5) return fmt(r / 1e5, "L");
+  if (r >= 1e3) return fmt(r / 1e3, "k");
+  return `₹${Math.round(r)}`;
+}
+
 export default async function Dashboard() {
   if (!(await currentUser())) redirect("/login");
   const todayStart = zonedMidnight(ymd(new Date()));
@@ -60,15 +70,16 @@ export default async function Dashboard() {
           <div><div className="dash-kicker">REVENUE OVERVIEW</div><h2>Collections</h2><p>Performance across the last 7 days</p></div>
           <div className="dash-period"><span className="dash-period-dot" /> Last 7 days</div>
         </div>
-        <div className="dash-chart">
+        <div className="dash-chart" role="img" aria-label={`Collections for the last 7 days: ${days.map((d, i) => `${d.toLocaleDateString("en-IN", { weekday: "short", timeZone: TZ })} ${inr(totals[i])}`).join(", ")}`}>
           {days.map((d, i) => {
             const height = totals[i] > 0 ? Math.max(8, (totals[i] / max) * 100) : 3;
             return (
-              <div key={i} className={`dash-chart-day ${i === 6 ? "is-today" : ""}`}>
+              <div key={i} className={`dash-chart-day ${i === 6 ? "is-today" : ""}`} title={`${d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: TZ })}: ${inr(totals[i])}`}>
                 <div className="dash-chart-track">
                   <div className="dash-chart-bar" style={{ height: `${height}%` }} />
                 </div>
-                <span className="dash-chart-value">{inr(totals[i])}</span>
+                <span className="dash-chart-value dash-v-full">{inr(totals[i])}</span>
+                <span className="dash-chart-value dash-v-short" aria-hidden>{inrShort(totals[i])}</span>
                 <span className="dash-chart-label">{d.toLocaleDateString("en-IN", { weekday: "short", timeZone: TZ })}</span>
               </div>
             );
@@ -108,7 +119,7 @@ export default async function Dashboard() {
               <div key={s.id} className="dash-station-row">
                 <StationIcon category={s.category} />
                 <div className="dash-station-info"><b>{s.name}</b><span>{s.category}</span></div>
-                <span className={`dash-status ${s.status === "Available" ? "status-available" : s.status === "Occupied" ? "status-occupied" : "status-other"}`}><i />{s.status}</span>
+                <span className={`dash-status status-${s.status.toLowerCase()}`}><i />{s.status}</span>
               </div>
             ))}
           </div>

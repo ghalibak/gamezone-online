@@ -28,7 +28,7 @@ export default function Nav({ admin, user }: { admin: boolean; user: string }) {
         <p className="flex items-center gap-2 font-extrabold tracking-widest"><Logo size={32} /> GAMEZONE</p>
       </header>
       <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col gap-1 overflow-y-auto p-4 transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col gap-1 overflow-y-auto p-4 transition-[transform,visibility] duration-300 ease-out lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-60 lg:translate-x-0 ${open ? "translate-x-0 max-lg:visible" : "-translate-x-full max-lg:invisible"}`}>
         <div className="mb-5 flex items-center justify-between px-2">
           <p className="brand flex items-center gap-2 text-lg font-extrabold tracking-widest"><Logo size={32} /> GAMEZONE</p>
           <button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 lg:hidden"><X size={20} /></button>

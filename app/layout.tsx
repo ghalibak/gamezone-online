@@ -7,7 +7,7 @@ import AuthRedirect from "@/lib/AuthRedirect";
 import ToastHost from "@/lib/toast";
 
 export const metadata = { title: "GAMEZONE CRM" };
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1d1b3a" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 export const dynamic = "force-dynamic";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
