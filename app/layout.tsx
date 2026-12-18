@@ -17,7 +17,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <html lang="en">
       <body className="min-h-screen lg:flex" style={user ? undefined : { background: "linear-gradient(135deg,#0b1030 0%,#1e1b4b 45%,#4c1d95 100%)" }}>
         {user ? <Nav admin={user.role === "Admin"} user={user.username} /> : <AuthRedirect />}
-        <main className={`min-w-0 flex-1 p-4 sm:p-6 lg:p-8 ${user ? "" : "grid place-items-center"}`}>
+        <main className={`min-w-0 flex-1 p-4 sm:p-6 lg:p-8 ${user ? "" : "grid min-h-[100svh] place-items-center"}`}>
           {user && (
             <div className="mx-auto mb-5 hidden max-w-6xl items-center justify-end gap-3 text-sm text-slate-500 lg:flex">
               <span>{today}</span>
