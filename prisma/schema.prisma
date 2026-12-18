@@ -1,0 +1,93 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Station {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  category  String
+  ratePaise Int
+  status    String @default("Available")
+  sessions  Session[]
+  bookings  Booking[]
+}
+model Customer {
+  id       Int       @id @default(autoincrement())
+  name     String
+  phone    String    @unique
+  email    String    @default("")
+  notes    String    @default("")
+  sessions Session[]
+  bookings Booking[]
+}
+model Session {
+  id          Int       @id @default(autoincrement())
+  customerId  Int
+  stationId   Int
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  station     Station   @relation(fields: [stationId], references: [id])
+  ratePaise   Int
+  startedAt   DateTime  @default(now())
+  pausedAt    DateTime?
+  pausedMs    Int       @default(0)
+  endedAt     DateTime?
+  amountPaise Int?
+  payments    Payment[]
+}
+model Payment {
+  id          Int      @id @default(autoincrement())
+  sessionId   Int
+  session     Session  @relation(fields: [sessionId], references: [id])
+  amountPaise Int
+  method      String
+  createdAt   DateTime @default(now())
+}
+model Booking {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  stationId  Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+  station    Station  @relation(fields: [stationId], references: [id])
+  startsAt   DateTime
+  endsAt     DateTime
+  status     String   @default("Confirmed")
+  advancePaise  Int       @default(0)
+  advanceMethod String    @default("")
+  advanceAt     DateTime?
+}
+model Expense {
+  id          Int    @id @default(autoincrement())
+  date        String
+  category    String
+  description String @default("")
+  amountPaise Int
+}
+model User {
+  id       Int     @id @default(autoincrement())
+  username String  @unique
+  password String
+  role     String
+  logins   Login[]
+}
+model Login {
+  token     String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+model Setting {
+  id      Int    @id @default(1)
+  name    String @default("GAMEZONE")
+  address String @default("")
+  seeded  Boolean @default(false)
+  phone   String @default("")
+}
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  username  String
+  createdAt DateTime @default(now())
+}
