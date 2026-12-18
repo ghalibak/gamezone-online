@@ -39,3 +39,25 @@ main form:not(.max-w-xs) { border-radius:18px; padding:18px; box-shadow:0 10px 3
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 @media print { @page { margin:12mm; } main { padding:0 !important; } }
 main form[data-plain] { background:none; border:0; box-shadow:none; padding:0; }
+
+/* Responsive layout and premium details */
+html { scroll-behavior:smooth; -webkit-tap-highlight-color:transparent; }
+::selection { background:#635bdb33; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-thumb { background:#cbd0e0; border-radius:999px; border:2px solid transparent; background-clip:content-box; }
+:focus-visible { outline:2px solid #635BDB; outline-offset:2px; }
+main > div { animation:rise .35s ease both; }
+@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+button:active { transform:scale(.97); }
+aside .brand { color:#fff !important; }
+aside a { transition:background .15s,color .15s; }
+button[aria-label^="Edit"], button[aria-label^="Delete"] { padding:8px; border-radius:10px; color:#64748b; transition:background .15s,color .15s; }
+button[aria-label^="Edit"]:hover { background:#eeedfb; color:#4a3fbd; }
+button[aria-label^="Delete"]:hover { background:#fee2e2; color:#b91c1c; }
+@media (max-width:1023px) { .lg\:grid-cols-5 > div:first-child { grid-column:span 2; } }
+@media (max-width:640px) {
+  main form:not([data-plain]) :is(.field,.btn,button,select,label) { flex:1 1 100%; width:100%; }
+  input, select, textarea { font-size:16px; }
+  main h1 { font-size:1.6rem; }
+}
+@media (pointer:coarse) { button, .field, .btn, select, input { min-height:44px; } }

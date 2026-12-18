@@ -1,3 +1,4 @@
+import { zonedMidnight } from "@/lib/time";
 import { deny } from "@/lib/guard";
 import { db } from "@/lib/db";
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export async function GET(req: Request) {
   if (blocked) return blocked;
   const q = new URL(req.url).searchParams;
   const from = q.get("from") ?? "", to = q.get("to") ?? "";
-  const gte = new Date(`${from}T00:00:00`), lte = new Date(`${to}T23:59:59.999`);
+  const gte = zonedMidnight(from), lte = new Date(+zonedMidnight(to) + 864e5 - 1);
   if (isNaN(+gte) || isNaN(+lte)) return Response.json({ error: "Choose both dates." }, { status: 400 });
   const [payments, sessions, expenses] = await Promise.all([
     db.payment.findMany({ where: { createdAt: { gte, lte } } }),

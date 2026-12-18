@@ -9,7 +9,8 @@ export const Badge = ({ tone = "slate", children }: { tone?: string; children: R
 
 export const PageHeader = ({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) => (
   <div className="flex flex-wrap items-end gap-3">
-    <div className="flex-1"><h1>{title}</h1><p className="text-slate-500">{subtitle}</p></div>{children}
+    <div className="flex-1"><h1>{title}</h1><p className="text-slate-500">{subtitle}</p></div>
+    {children && <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">{children}</div>}
   </div>
 );
 export const Stat = ({ label, value, tone }: { label: string; value: string | number; tone?: "good" | "bad" }) => (

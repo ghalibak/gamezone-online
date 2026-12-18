@@ -14,7 +14,7 @@ export default function Sessions() {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   async function act(body: object) {
-    await sessions.send("POST", body);
+    await sessions.send("POST", body, "", "Session updated");
     await stations.send("GET");
   }
   const clock = (ms: number) => {

@@ -1,5 +1,6 @@
 import StationIcon from "@/lib/StationIcon";
 import { redirect } from "next/navigation";
+import { TZ, ymd, zonedMidnight } from "@/lib/time";
 import { currentUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/billing";
@@ -9,9 +10,8 @@ const card = "bg-white rounded-xl border border-slate-200 shadow-sm p-4";
 
 export default async function Dashboard() {
   if (!(await currentUser())) redirect("/login");
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6 + i); return d;
-  });
+  const todayStart = zonedMidnight(ymd(new Date()));
+  const days = Array.from({ length: 7 }, (_, i) => new Date(+todayStart - (6 - i) * 864e5));
   const [payments, recent, stations, active, customers] = await Promise.all([
     db.payment.findMany({ where: { createdAt: { gte: days[0] } } }),
     db.payment.findMany({ take: 5, orderBy: { createdAt: "desc" }, include: { session: { include: { customer: true, station: true } } } }),
@@ -21,7 +21,7 @@ export default async function Dashboard() {
   ]);
   const held = await db.booking.findMany({ where: { advancePaise: { gt: 0 }, advanceAt: { gte: days[0] } } });
   payments.push(...held.map(h => ({ id: -h.id, sessionId: 0, amountPaise: h.advancePaise, method: h.advanceMethod, createdAt: h.advanceAt! })));
-  const totals = days.map(d => payments.filter(p => p.createdAt.toDateString() === d.toDateString()).reduce((n, p) => n + p.amountPaise, 0));
+  const totals = days.map(d => payments.filter(p => ymd(p.createdAt) === ymd(d)).reduce((n, p) => n + p.amountPaise, 0));
   const max = Math.max(...totals, 1);
   const count = (status: string) => stations.filter(s => s.status === status).length;
   const stats = [
@@ -43,8 +43,8 @@ export default async function Dashboard() {
           {days.map((d, i) => (
             <div key={i} className="flex-1 text-center text-xs">
               <div className="h-32 flex items-end"><div className="w-full rounded-t bg-[#635BDB]" style={{ height: `${(totals[i] / max) * 100}%` }} /></div>
-              <p>{d.toLocaleDateString("en-IN", { weekday: "short" })}</p>
-              <p className="text-slate-500">{inr(totals[i])}</p>
+              <p>{d.toLocaleDateString("en-IN", { weekday: "short", timeZone: TZ })}</p>
+              <p className="hidden text-slate-500 sm:block">{inr(totals[i])}</p>
             </div>
           ))}
         </div>

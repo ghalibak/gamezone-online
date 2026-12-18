@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import StationIcon from "@/lib/StationIcon";
 import { CATEGORIES, STATUSES, Station } from "@/lib/station";
 
@@ -23,7 +24,7 @@ export default function Stations() {
   async function send(url: string, method: string, body?: object) {
     const r = await fetch(url, { method, body: body && JSON.stringify(body) });
     if (!r.ok) return setError((await r.json().catch(() => ({}))).error ?? "Something went wrong.");
-    setError(""); setForm(blank); load();
+    setError(""); setForm(blank); load(); toast(method === "DELETE" ? "Deleted" : "Saved");
   }
   function save(e: React.FormEvent) {
     e.preventDefault();

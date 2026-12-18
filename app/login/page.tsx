@@ -31,6 +31,7 @@ export default function Login() {
         <p className="text-sm text-white/60">Your data stays on this computer.</p>
       </div>
       <form onSubmit={submit} data-plain className="space-y-4 !p-8 md:!p-12 self-center">
+        <p className="flex items-center gap-2 font-extrabold tracking-widest text-[#4c1d95] md:hidden"><Gamepad2 size={20} /> GAMEZONE</p>
         <h1 className="!text-3xl">{first ? "Create Admin account" : "Welcome back"}</h1>
         <p className="text-slate-500">{first ? "Choose the username and password you will use to log in." : "Log in to continue."}</p>
         <div className="relative"><User size={18} className="absolute left-4 top-3.5 text-slate-400" />
