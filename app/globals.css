@@ -61,3 +61,11 @@ button[aria-label^="Delete"]:hover { background:#fee2e2; color:#b91c1c; }
   main h1 { font-size:1.6rem; }
 }
 @media (pointer:coarse) { button, .field, .btn, select, input { min-height:44px; } }
+
+/* Mobile polish */
+body > header { padding-top:calc(.75rem + env(safe-area-inset-top)); }
+aside { padding-top:calc(1rem + env(safe-area-inset-top)); }
+@media (max-width:640px) {
+  main .flex-wrap > :is(input.field,select.field) { flex:1 1 100%; }
+  .lg\:grid-cols-5 p:last-child { font-size:1.2rem; overflow-wrap:anywhere; }
+}

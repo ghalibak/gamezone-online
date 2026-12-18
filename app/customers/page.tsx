@@ -34,12 +34,12 @@ export default function Customers() {
             <details key={c.id} className="bg-white rounded-xl border p-4">
               <summary className="flex items-center gap-3 cursor-pointer list-none">
                 <Avatar name={c.name} />
-                <p className="flex-1"><b>{c.name}</b><br /><span className="text-sm text-slate-500">{c.phone}</span></p>
+                <p className="min-w-0 flex-1 break-words"><b>{c.name}</b><br /><span className="text-sm text-slate-500">{c.phone}</span></p>
                 <p className="text-right"><b>{inr(done.reduce((n: number, s: any) => n + s.amountPaise, 0))}</b><br /><span className="text-sm text-slate-500">{done.length} visits</span></p>
               </summary>
               <div className="mt-3 space-y-1 border-t pt-3 text-sm">
                 {(c.email || c.notes) && <p className="text-slate-500">{c.email} {c.notes}</p>}
-                {done.map((s: any) => <p key={s.id} className="flex justify-between"><span>{new Date(s.startedAt).toLocaleString("en-IN")}, {s.station.name}</span><b>{inr(s.amountPaise)}</b></p>)}
+                {done.map((s: any) => <p key={s.id} className="flex justify-between gap-3"><span>{new Date(s.startedAt).toLocaleString("en-IN")}, {s.station.name}</span><b>{inr(s.amountPaise)}</b></p>)}
                 {!done.length && <p className="text-slate-500">No visits yet.</p>}
                 <div className="flex gap-2 pt-2">
                   <button className="field" onClick={() => setForm(c)}>Edit</button>

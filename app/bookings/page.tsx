@@ -16,7 +16,7 @@ function Advance({ b, send }: { b: any; send: (m: string, body: object) => Promi
   );
   if (b.status !== "Confirmed") return null;
   return (
-    <span className="flex gap-2">
+    <span className="flex w-full flex-wrap gap-2 sm:w-auto">
       <input className="field w-28" type="number" min="1" step="0.01" aria-label="Advance amount" placeholder="Advance ₹" value={amount} onChange={e => setAmount(e.target.value)} />
       <select className="field" aria-label="Advance method" value={method} onChange={e => setMethod(e.target.value)}><option>Cash</option><option>UPI</option><option>Card</option></select>
       <button className="field" disabled={!Number(amount)} onClick={() => send("POST", { id: b.id, advance: Math.round(Number(amount) * 100), method })}>Take advance</button>
@@ -64,7 +64,7 @@ export default function Bookings() {
       {bookings.data.map(b => (
         <div key={b.id} className="flex flex-wrap items-center gap-3 bg-white rounded-xl border border-slate-200 p-4">
           <StationIcon category={b.station.category} />
-          <p className="flex-1"><b>{b.station.name}</b>, {b.customer.name}<br /><span className="text-sm text-slate-500">{new Date(b.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} for {(+new Date(b.endsAt) - +new Date(b.startsAt)) / 60000} min</span></p>
+          <p className="min-w-0 flex-1"><b>{b.station.name}</b>, {b.customer.name}<br /><span className="text-sm text-slate-500">{new Date(b.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} for {(+new Date(b.endsAt) - +new Date(b.startsAt)) / 60000} min</span></p>
           <Badge tone={b.status === "Confirmed" ? "violet" : b.status === "Completed" ? "green" : "slate"}>{b.status}</Badge>
           <Advance b={b} send={bookings.send} />
           {b.status === "Confirmed" && <>
